@@ -1,0 +1,326 @@
+:root {
+    --primary-color: #ff2a5f;
+    --bg-dark: #070709;
+    --card-bg: #111115;
+    --border-color: rgba(255, 255, 255, 0.05);
+    --text-white: #ffffff;
+    --text-gray: #8e8e93;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent; /* Mobilde tıklama efektini temizler */
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-dark);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text-white);
+    overflow-x: hidden;
+}
+
+/* Ana Grid Düzeni */
+.watch-page-container {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+}
+
+.main-content {
+    flex: 3;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    justify-content: center;
+}
+
+/* Başlık */
+.header-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    color: var(--text-white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.back-btn .material-icons {
+    font-size: 24px;
+}
+
+.anime-ep-title {
+    font-size: 1.15rem;
+    margin: 0;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Player Çerçevesi */
+.player-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+}
+
+/* Loading Spinner */
+.video-loader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    display: none;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Kontroller */
+.custom-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.9));
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+}
+
+.player-container:hover .custom-controls,
+.player-container:active .custom-controls {
+    opacity: 1;
+}
+
+.progress-area {
+    height: 4px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    border-radius: 2px;
+    position: relative;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--primary-color);
+    border-radius: 2px;
+}
+
+.buttons-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.left-side, .right-side {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.control-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 6px;
+}
+
+.control-btn .material-icons {
+    font-size: 24px;
+}
+
+.volume-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.volume-slider {
+    width: 50px;
+    height: 3px;
+    accent-color: var(--primary-color);
+}
+
+.time-display {
+    font-size: 12px;
+    color: var(--text-gray);
+}
+
+/* Player Altı Butonlar */
+.player-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    gap: 8px;
+}
+
+.action-btn {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-white);
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.action-btn.primary {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Sağ Bölüm Listesi */
+.sidebar-playlist {
+    flex: 1;
+    background: var(--card-bg);
+    border-left: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+    max-width: 320px;
+}
+
+.sidebar-title {
+    font-size: 1rem;
+    margin: 0 0 12px 0;
+    font-weight: 600;
+}
+
+.sidebar-episodes-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-ep-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid transparent;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.sidebar-ep-card.active {
+    background: rgba(255, 42, 95, 0.08);
+    border-color: var(--primary-color);
+}
+
+.sidebar-ep-thumb {
+    width: 64px;
+    height: 40px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.sidebar-ep-info h4 {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.sidebar-ep-info p {
+    margin: 2px 0 0 0;
+    font-size: 0.7rem;
+    color: var(--text-gray);
+}
+
+/* ========================================================
+   Masaüstü ve Büyük Ekranlar İçin Özel Ayarlar (Desktop)
+   ======================================================== */
+@media (min-width: 1024px) {
+    .main-content {
+        padding: 40px;
+    }
+    
+    .anime-ep-title {
+        font-size: 1.5rem;
+    }
+
+    .control-btn .material-icons {
+        font-size: 28px; /* Butonlar masaüstünde biraz daha net */
+    }
+
+    .volume-slider {
+        width: 80px; /* Ses çubuğu masaüstünde uzun */
+    }
+
+    .action-btn {
+        padding: 14px;
+        font-size: 1rem;
+    }
+}
+
+/* ========================================================
+   Mobil Ekranlar İçin Özel Ayarlar (Mobile)
+   ======================================================== */
+@media (max-width: 768px) {
+    .watch-page-container {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .main-content {
+        flex: none;
+        padding: 12px;
+    }
+
+    /* Mobilde sağ liste alta kayar */
+    .sidebar-playlist {
+        flex: none;
+        max-width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border-color);
+        height: 300px;
+        padding: 12px;
+    }
+}

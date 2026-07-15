@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.2.0/css/all.min.css" integrity="sha512-F/yRpRY8sctKzP7exU5PLGejwg/QtjDX6CIy/41nApe7JqdZgCcCzJTNq9Rcp/XwbeeTGillGevBakruY15pxA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="styles/style.css" />
+    <title>Anasayfa</title>
+</head>
+<body>
+  <!--! header section start -->
+  <header class="header">
+    <a href="#" class="logo">
+      <img src="images/logo.png" alt="logo">
+    </a>
+
+    <nav class="navbar">
+      <a href="#" class="active">Anasayfa</a>
+      <a href="#">Animeler</a>
+      <a href="#">İletişim</a>
+      <a href="#">Kurucu Insta</a>
+    </nav>
+
+    <div class="buttons" id="header-auth-area">
+  <button id="admin-panel-btn" style="display:none;">Admin Paneli</button>
+  <button class="signup-btn">Kayıt Ol</button>
+  <button class="login-btn">Giriş Yap</button>
+  <button id="menu-btn">
+    <i class="fas fa-bars"></i>
+  </button>
+</div>
+  </header>
+  <!--! header section end -->
+
+  <!-- mobile menu (hamburger açılınca gözükecek) -->
+  <a href="admin.html" class="admin-btn">Admin Paneli</a>
+
+  <nav class="mobile-menu" id="mobileMenu">
+    <div class="mobile-menu-logo">
+      <img src="images/logo.png" alt="AkiVerse">
+    </div>
+    <div class="mobile-search">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Anime ara...">
+    </div>
+    <a href="#">Anasayfa</a>
+    <a href="#">Animeler</a>
+    <a href="#">İletişim</a>
+    <a href="#">Kurucu Insta</a>
+    <div id="mobile-auth-area">
+      <button class="signup-btn">Kayıt Ol</button>
+      <button class="login-btn">Giriş Yap</button>
+    </div>
+  </nav>
+
+  <!-- home section part start -->
+  <section class="home">
+    <div class="content">
+      <h3>AkiVerse Nedir?</h3>
+      <p>
+        AkiVerse sadece discord sunucusundan başlamış bir anime platformudur.
+        AkiVerse'ün kurulma amacı isteyene ücretsiz olarak anime çevirisini reklamsız ulaştırmak ve korkunç derece kalabalık görünen sitelerden kullanıcıyı korumaktır.
+        Aşağıya kaydırarak anime izlemeye devam edebilirsiniz.
+      </p>
+    </div>
+  </section>
+  <section class="anime-section">
+
+<h2>🔥 Son Eklenenler</h2>
+
+<div id="anime-list"></div>
+
+</section>
+  <!-- home section part end -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="scripts/script.js"></script>
+</body>
+</html>

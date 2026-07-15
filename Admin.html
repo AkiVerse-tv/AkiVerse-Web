@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AkiVerse - Admin Panel</title>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            background-color: #08070d;
+            color: #e0e0e0;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #a14dff, #8a2be2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .admin-card {
+            background: rgba(25, 20, 35, 0.55);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(138, 43, 226, 0.2);
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        h2 {
+            color: #fff;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            border-left: 4px solid #8a2be2;
+            padding-left: 10px;
+        }
+        label {
+            display: block;
+            color: #ccc;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #130a19;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            outline: none;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        input:focus, select:focus {
+            border-color: #8a2be2;
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.3);
+        }
+        /* Dosya yükleme inputu için özel stil */
+        input[type="file"] {
+            padding: 10px;
+            cursor: pointer;
+        }
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, #8a2be2 0%, #4b0082 100%);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.2);
+            transition: all 0.3s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(138, 43, 226, 0.4);
+        }
+        button:disabled {
+            background: #444;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        hr {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(138, 43, 226, 0.5), transparent);
+            margin: 40px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>AkiVerse Yönetim Paneli</h1>
+
+        <div class="admin-card">
+            <h2>📁 Sezon Ekle</h2>
+            <form id="season-form">
+                <label>Anime Seç:</label>
+                <select id="season-anime-select" required>
+                    <option value="">Yükleniyor...</option>
+                </select>
+
+                <label>Sezon Numarası (Örn: 1):</label>
+                <input type="number" id="season-number" required min="1" placeholder="1">
+
+                <button type="submit" id="season-submit-btn">Sezonu Kaydet</button>
+            </form>
+        </div>
+
+        <hr>
+
+        <div class="admin-card">
+            <h2>🎬 Bölüm Ekle</h2>
+            <form id="episode-form">
+                <label>Anime Seç:</label>
+                <select id="episode-anime-select" required>
+                    <option value="">Yükleniyor...</option>
+                </select>
+
+                <label>Sezon Seç:</label>
+                <select id="episode-season-select" required>
+                    <option value="">Önce Anime Seçin</option>
+                </select>
+
+                <label>Bölüm Numarası (Örn: 1):</label>
+                <input type="number" id="episode-number" required min="1" placeholder="1">
+
+                <label>Bölüm Adı / Başlığı:</label>
+                <input type="text" id="episode-title" placeholder="Örn: Başlangıç" required>
+
+                <label>Video URL (Google Drive veya Direkt Link):</label>
+                <input type="url" id="episode-video-url" required placeholder="https://drive.google.com/file/d/.../view">
+
+                <label>Bölüm Küçük Resim URL (Thumbnail - Opsiyonel):</label>
+                <input type="url" id="episode-thumb-url" placeholder="Afiş/Sahne görseli linki">
+
+                <label>Altyazı Dosyası (.srt veya .vtt - Opsiyonel):</label>
+                <input type="file" id="episode-subtitle-file" accept=".srt,.vtt">
+
+                <button type="submit" id="episode-submit-btn">Bölümü Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Supabase Bağlantı Bilgilerin
+        const SUPABASE_URL = "https://bgredztudnalvidreeot.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_aZXuIfSJFFoNObyUFmeYKg_wtQOaS-8";
+        
+        let supabaseClient;
+        let originalAnimes = []; // Orijinal anime verilerini saklamak için
+
+        // Supabase kontrolü
+        if (window.supabase) {
+            try {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                console.log("Supabase başarıyla başlatıldı.");
+            } catch (e) {
+                alert("Supabase başlatma hatası: " + e.message);
+            }
+        } else {
+            alert("Hata: Supabase yüklenemedi! İnternet bağlantınızı kontrol edip sayfayı yenileyin.");
+        }
+
+        const seasonAnimeSelect = document.getElementById("season-anime-select");
+        const episodeAnimeSelect = document.getElementById("episode-anime-select");
+        const episodeSeasonSelect = document.getElementById("episode-season-select");
+        const seasonForm = document.getElementById("season-form");
+        const episodeForm = document.getElementById("episode-form");
+        const episodeSubmitBtn = document.getElementById("episode-submit-btn");
+
+        if (supabaseClient) {
+            initAdminPanel();
+        }
+
+        // Panel açıldığında animeleri çeken ana fonksiyon
+        async function initAdminPanel() {
+            try {
+                const { data: animes, error } = await supabaseClient
+                    .from("animes")
+                    .select("id, title")
+                    .order("title", { ascending: true });
+
+                if (error) {
+                    alert("Supabase'den animeler çekilirken hata oluştu:\nCode: " + error.code + "\nMessage: " + error.message);
+                    return;
+                }
+
+                if (!animes || animes.length === 0) {
+                    alert("Bağlantı başarılı ama 'animes' tablonuz boş görünüyor.");
+                    return;
+                }
+
+                originalAnimes = animes;
+
+                let options = '<option value="">Anime Seçin</option>';
+                animes.forEach(anime => {
+                    options += `<option value="${anime.id}">${anime.title}</option>`;
+                });
+
+                seasonAnimeSelect.innerHTML = options;
+                episodeAnimeSelect.innerHTML = options;
+
+            } catch (err) {
+                alert("Kod Hatası: " + err.message);
+            }
+        }
+
+        // Seçilen animeye göre sezonları getirme olayı
+        episodeAnimeSelect.addEventListener("change", async (e) => {
+            const rawAnimeId = e.target.value;
+            if (!rawAnimeId) {
+                episodeSeasonSelect.innerHTML = '<option value="">Önce Anime Seçin</option>';
+                return;
+            }
+
+            const matchedAnime = originalAnimes.find(a => String(a.id) === String(rawAnimeId));
+            const animeId = matchedAnime ? matchedAnime.id : rawAnimeId;
+
+            try {
+                const { data: seasons, error } = await supabaseClient
+                    .from("seasons")
+                    .select("id, season_number")
+                    .eq("anime_id", animeId)
+                    .order("season_number", { ascending: true });
+
+                if (error) {
+                    alert("Sezon hatası: " + error.message);
+                    return;
+                }
+
+                let options = '<option value="">Sezon Seçin</option>';
+                seasons.forEach(s => {
+                    options += `<option value="${s.id}">${s.season_number}. Sezon</option>`;
+                });
+                episodeSeasonSelect.innerHTML = options;
+
+            } catch (err) {
+                alert("Sezonlar yüklenirken hata oluştu: " + err.message);
+            }
+        });
+
+        // Sezon Kaydetme Formu
+        seasonForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            
+            const rawAnimeId = seasonAnimeSelect.value;
+            const seasonNum = parseInt(document.getElementById("season-number").value);
+
+            const matchedAnime = originalAnimes.find(a => String(a.id) === String(rawAnimeId));
+            
+            if (!matchedAnime) {
+                alert("Hata: Seçilen anime sistemde doğrulanamadı!");
+                return;
+            }
+
+            const animeId = matchedAnime.id;
+
+            try {
+                const { error } = await supabaseClient
+                    .from("seasons")
+                    .insert([{
+                        anime_id: animeId,
+                        season_number: seasonNum
+                    }]);
+
+                if (error) {
+                    alert("Sezon eklenemedi: " + error.message);
+                    return;
+                }
+
+                alert("Sezon başarıyla eklendi kanka! 🎉");
+                seasonForm.reset();
+                initAdminPanel(); 
+
+            } catch (err) {
+                alert("Sezon ekleme hatası: " + err.message);
+            }
+        });
+
+        // === BÖLÜM VE ALTYAZI YÜKLEME FORMU ===
+        episodeForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            // Form Gönderilirken Butonu Kilitleyelim (Çift tıklamayı engeller)
+            episodeSubmitBtn.disabled = true;
+            episodeSubmitBtn.innerText = "Yükleniyor... Lütfen Bekleyin...";
+
+            const rawSeasonId = episodeSeasonSelect.value;
+            const episodeNum = parseInt(document.getElementById("episode-number").value);
+            const episodeTitle = document.getElementById("episode-title").value;
+            const videoUrl = document.getElementById("episode-video-url").value;
+            const thumbUrl = document.getElementById("episode-thumb-url").value;
+
+            // Altyazı dosyasını seçelim
+            const subtitleInput = document.getElementById("episode-subtitle-file");
+            const subtitleFile = subtitleInput.files[0];
+            let uploadedSubtitleUrl = null;
+
+            const seasonId = (!isNaN(rawSeasonId) && rawSeasonId.trim() !== "") ? parseInt(rawSeasonId) : rawSeasonId;
+
+            try {
+                // 1. EĞER ALTYAZI DOSYASI SEÇİLDİYSE ÖNCE STORAGE'A YÜKLE
+                if (subtitleFile) {
+                    console.log("Altyazı dosyası algılandı, yükleme başlatılıyor...");
+                    
+                    // Benzersiz dosya adı oluşturma (Örn: sub_17154212_one-piece.srt)
+                    const fileExt = subtitleFile.name.split('.').pop();
+                    const cleanFileName = `sub_${Date.now()}_ep_${episodeNum}.${fileExt}`;
+                    const filePath = `subtitles/${cleanFileName}`;
+
+                    // Supabase subtitles bucket'ına yükleme
+                    const { data: uploadData, error: uploadError } = await supabaseClient.storage
+                        .from("subtitles")
+                        .upload(filePath, subtitleFile, {
+                            cacheControl: "3600",
+                            upsert: false
+                        });
+
+                    if (uploadError) {
+                        throw new Error("Altyazı dosyası yüklenemedi: " + uploadError.message);
+                    }
+
+                    // Herkese açık (Public URL) bağlantısını alıyoruz
+                    const { data: publicUrlData } = supabaseClient.storage
+                        .from("subtitles")
+                        .getPublicUrl(filePath);
+
+                    uploadedSubtitleUrl = publicUrlData.publicUrl;
+                    console.log("Altyazı başarıyla yüklendi. URL:", uploadedSubtitleUrl);
+                }
+
+                // 2. VERİTABANINA BÖLÜMÜ KAYDET
+                const { error: dbError } = await supabaseClient
+                    .from("episodes")
+                    .insert([{
+                        season_id: seasonId,
+                        episode_number: episodeNum,
+                        title: episodeTitle,
+                        video_url: videoUrl,
+                        thumbnail_url: thumbUrl || null,
+                        subtitle_url: uploadedSubtitleUrl // Burası yeni!
+                    }]);
+
+                if (dbError) {
+                    throw new Error("Bölüm tablosuna yazılırken hata oluştu: " + dbError.message);
+                }
+
+                alert("Bölüm ve altyazı dosyası başarıyla kaydedildi kanka! 🍿🎉");
+                episodeForm.reset();
+                episodeSeasonSelect.innerHTML = '<option value="">Önce Anime Seçin</option>';
+
+            } catch (err) {
+                alert("İşlem Başarısız: " + err.message);
+            } finally {
+                // Butonu eski haline döndür
+                episodeSubmitBtn.disabled = false;
+                episodeSubmitBtn.innerText = "Bölümü Kaydet";
+            }
+        });
+    </script>
+</body>
+</html>
